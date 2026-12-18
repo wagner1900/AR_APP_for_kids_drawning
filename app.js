@@ -32,7 +32,10 @@ const tabs = [$('#dinos'), $('#biblia')];
 const sheets = ['dinos', 'biblia-1', 'biblia-2'];
 const drafts = new Map();
 const lastPage = [0, 4];
-let current = -1;
+const FREE = 'free';
+let current = null;
+let requested;
+let modelTool = 'fill';
 let collection = -1;
 let tool = 'fill';
 
@@ -80,9 +83,14 @@ function getOutline(sheet, index) {
 
 async function selectPage(index) {
   if (current === index) return;
-  const group = index < 4 ? 0 : 1;
-  if (group !== collection) showCollection(group);
-  lastPage[group] = index;
+  requested = index;
+  const free = index === FREE;
+  $('#freeDraw').setAttribute('aria-pressed', free);
+  if (!free) {
+    const group = index < 4 ? 0 : 1;
+    if (group !== collection) showCollection(group);
+    lastPage[group] = index;
+  }
   for (const card of choices.children) {
     const selected = Number(card.dataset.index) === index;
     card.setAttribute('aria-pressed', selected);
@@ -94,21 +102,31 @@ async function selectPage(index) {
       }
     }
   }
-  if (current >= 0) drafts.set(current, painting.snapshot());
-  current = -1;
-  const name = pages[index][0];
+  if (current !== null) drafts.set(current, painting.snapshot());
+  if (free) {
+    modelTool = tool;
+    chooseTool('pencil');
+  } else if (current === FREE) {
+    chooseTool(modelTool);
+  }
+  current = null;
+  const name = free ? 'Desenho livre' : pages[index][0];
   $('#currentName').textContent = name;
   canvas.setAttribute('aria-label', 'Desenho para pintar — ' + name);
   const status = $('#status');
   $('#saveBtn').disabled = $('#printBtn').disabled = true;
   status.textContent = 'Preparando o desenho…';
   $('.studio').setAttribute('aria-busy', 'true');
-  const sheet = new Image();
-  sheet.src = 'assets/' + sheets[Math.floor(index / 4)] + '.png';
   try {
-    await sheet.decode();
-    if (lastPage[collection] !== index || current === index) return;
-    painting.load(getOutline(sheet, index));
+    let outline = null;
+    if (!free) {
+      const sheet = new Image();
+      sheet.src = 'assets/' + sheets[Math.floor(index / 4)] + '.png';
+      await sheet.decode();
+      if (requested !== index || current === index) return;
+      outline = getOutline(sheet, index);
+    }
+    painting.load(outline);
     if (drafts.get(index)) painting.restore(drafts.get(index));
     updateUndo();
     current = index;
@@ -117,7 +135,7 @@ async function selectPage(index) {
     $('.studio').setAttribute('aria-busy', 'false');
   } catch (error) {
     console.error(error);
-    if (lastPage[collection] === index) {
+    if (requested === index && current === null) {
       status.textContent = 'Não foi possível abrir o desenho. Toque na miniatura para tentar de novo.';
     }
   }
@@ -126,7 +144,8 @@ async function selectPage(index) {
 function chooseTool(value) {
   tool = value;
   painting.setTool(tool);
-  $('#tipText').textContent = tips[tool];
+  $('#tipText').textContent = requested === FREE && tool === 'eraser'
+    ? 'Passe a borracha sobre os traços que quiser apagar.' : tips[tool];
   document.querySelectorAll('[data-tool]').forEach(button => {
     button.setAttribute('aria-pressed', button.dataset.tool === tool);
   });
@@ -143,6 +162,7 @@ function chooseColor(hex) {
   $('.custom').classList.toggle('selected', !colors.some(([value]) => value === hex));
 }
 
+$('#freeDraw').onclick = () => selectPage(FREE);
 tabs.forEach((tab, i) => tab.onclick = () => selectPage(lastPage[i]));
 document.querySelectorAll('[data-tool]').forEach(button => {
   button.onclick = () => chooseTool(button.dataset.tool);
@@ -161,25 +181,37 @@ for (const [hex, name] of colors) {
 $('#customColor').oninput = event => chooseColor(event.target.value);
 $('#undoBtn').onclick = () => painting.undo();
 $('#clearBtn').onclick = () => painting.clear();
-$('#printBtn').onclick = () => { if (current >= 0) window.print(); };
+$('#printBtn').onclick = () => { if (current !== null) window.print(); };
 $('#saveBtn').onclick = () => {
-  if (current < 0) return;
+  if (current === null) return;
   const link = document.createElement('a');
   link.href = canvas.toDataURL('image/png');
-  link.download = 'DinoTraço - ' + pages[current][0] + '.png';
+  link.download = 'DinoTraço - ' + $('#currentName').textContent + '.png';
   link.click();
 };
 $('#finishBtn').onclick = () => {
-  if (current < 0) return;
-  const [name, reference, story] = pages[current];
+  if (current === null) return;
   $('#artwork').src = canvas.toDataURL();
-  $('#subject').textContent = name + ' · ' + reference;
-  $('#fact').textContent = story;
+  const free = current === FREE;
+  $('#nextDino').textContent = free ? 'Nova folha' : 'Próximo desenho →';
+  if (free) {
+    $('#subject').textContent = 'Desenho livre';
+    $('#fact').textContent = 'Que nome você daria à sua obra? Para guardar uma cópia, volte e toque em Baixar.';
+  } else {
+    const [name, reference, story] = pages[current];
+    $('#subject').textContent = name + ' · ' + reference;
+    $('#fact').textContent = story;
+  }
   dialog.showModal();
 };
 $('#closeDialog').onclick = () => dialog.close();
 $('#nextDino').onclick = () => {
   dialog.close();
+  if (current === FREE) {
+    painting.clear();
+    chooseTool('pencil');
+    return;
+  }
   selectPage(current + 1 === (collection ? pages.length : 4) ? collection * 4 : current + 1);
 };
 dialog.onclick = event => { if (event.target === dialog) dialog.close(); };

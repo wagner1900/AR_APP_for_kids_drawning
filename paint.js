@@ -38,6 +38,13 @@ window.createPainting = function createPainting(canvas, onChange = () => {}) {
   }
 
   function load(source) {
+    if (!source) {
+      // A blank sheet has one paintable region and no protected outlines.
+      ink.clearRect(0, 0, width, height);
+      areas.fill(1);
+      restore(null);
+      return;
+    }
     const lines = source.getContext('2d').getImageData(0, 0, width, height);
     const pixels = lines.data;
     areas.fill(0);
