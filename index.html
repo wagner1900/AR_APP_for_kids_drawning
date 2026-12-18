@@ -1,212 +1,109 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff8e9">
-  <title>DinoTraço — Desenhe e descubra</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap');
-
-    :root { --ink:#253b3a; --green:#18776b; --cream:#fff8e9; --yellow:#ffd15b; --orange:#ff8055; --card:#fffdf7; }
-    * { box-sizing: border-box; }
-    body { margin:0; min-height:100vh; color:var(--ink); background:var(--cream); font-family:"Nunito",sans-serif; }
-    body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.35; background-image:radial-gradient(#e5bc69 1px, transparent 1px); background-size:22px 22px; }
-    button { font:inherit; color:inherit; }
-    .topbar { height:80px; padding:0 clamp(20px,5vw,72px); display:flex; align-items:center; justify-content:space-between; background:#fffdf7e8; border-bottom:1px solid #eadfc9; position:relative; z-index:2; }
-    .brand { display:flex; gap:10px; align-items:center; font:800 25px/1 "Baloo 2",sans-serif; color:#155e55; }
-    .brand-mark { width:43px; height:43px; display:grid; place-items:center; border-radius:14px 14px 14px 5px; background:var(--green); color:white; font-size:24px; transform:rotate(-4deg); }
-    .header-badge { padding:8px 14px; border-radius:999px; background:#e4f6dc; color:#266534; font-size:13px; font-weight:800; }
-    main { position:relative; z-index:1; max-width:1220px; margin:auto; padding:36px 28px 50px; }
-    .intro { display:flex; align-items:end; justify-content:space-between; gap:24px; margin-bottom:25px; }
-    .eyebrow { display:inline-flex; gap:7px; align-items:center; margin:0 0 6px; color:#e25d36; font-size:13px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; }
-    h1 { margin:0; max-width:690px; font:800 clamp(34px,4.4vw,58px)/.98 "Baloo 2",sans-serif; letter-spacing:-.035em; }
-    h1 em { font-style:normal; color:var(--green); }
-    .intro-copy { max-width:310px; margin:0 0 4px; color:#60706c; font-size:15px; line-height:1.55; }
-    .workspace { display:grid; grid-template-columns:240px minmax(0,1fr); gap:20px; }
-    .panel { background:var(--card); border:1px solid #ebdfc7; border-radius:24px; box-shadow:0 12px 34px #70572513; }
-    .templates { padding:20px; }
-    .panel-title { display:flex; align-items:center; gap:9px; margin:0 0 14px; font:800 19px/1.2 "Baloo 2",sans-serif; }
-    .step { display:grid; place-items:center; width:25px; height:25px; border-radius:50%; background:var(--yellow); font:800 13px "Nunito"; }
-    .dino-list { display:grid; gap:10px; }
-    .dino-card { width:100%; display:grid; grid-template-columns:58px 1fr; align-items:center; text-align:left; gap:11px; padding:9px; border:2px solid transparent; border-radius:16px; background:#f7f1e4; cursor:pointer; transition:.18s ease; }
-    .dino-card:hover { transform:translateY(-2px); }
-    .dino-card.active { border-color:var(--green); background:#e7f5ed; box-shadow:0 4px 0 #18776b24; }
-    .dino-thumb { width:58px; height:52px; display:grid; place-items:center; border-radius:11px; font-size:33px; background:white; }
-    .dino-name { display:block; font:800 16px "Baloo 2"; }
-    .dino-era { display:block; color:#77817e; font-size:11px; font-weight:800; }
-    .tip { margin-top:18px; padding:14px; border-radius:15px; background:#fff3c9; color:#725d20; font-size:12px; line-height:1.45; }
-    .tip strong { display:block; margin-bottom:3px; color:#604b10; }
-    .studio { overflow:hidden; }
-    .studio-head { min-height:66px; display:flex; align-items:center; justify-content:space-between; gap:15px; padding:13px 18px; border-bottom:1px solid #ebdfc7; }
-    .current { display:flex; align-items:center; gap:10px; }
-    .current-icon { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:#dff2e8; font-size:23px; }
-    .current small { display:block; color:#798582; font-size:11px; }
-    .current strong { font:800 17px "Baloo 2"; }
-    .tools { display:flex; align-items:center; gap:7px; flex-wrap:wrap; justify-content:flex-end; }
-    .colors { display:flex; gap:5px; padding-right:7px; border-right:1px solid #ded6c7; }
-    .color { width:28px; height:28px; border:3px solid white; border-radius:50%; background:var(--c); box-shadow:0 0 0 1px #d5cbb8; cursor:pointer; }
-    .color.active { box-shadow:0 0 0 3px var(--ink); transform:scale(.88); }
-    .tool-btn { height:34px; padding:0 10px; border:1px solid #ded4c1; border-radius:10px; background:white; cursor:pointer; font-size:12px; font-weight:800; }
-    .tool-btn.active { color:white; background:var(--ink); border-color:var(--ink); }
-    .canvas-wrap { position:relative; padding:18px; background:#f5eee1; }
-    canvas { display:block; width:100%; height:auto; max-height:58vh; aspect-ratio:760/500; border-radius:18px; background:white; box-shadow:0 6px 22px #5d482518; touch-action:none; cursor:crosshair; }
-    .canvas-note { position:absolute; left:32px; bottom:29px; pointer-events:none; padding:5px 10px; border-radius:8px; background:#ffffffd9; color:#9a9e9b; font-size:10px; font-weight:800; }
-    .studio-foot { padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:14px; border-top:1px solid #ebdfc7; }
-    .progress-text { color:#70807c; font-size:12px; line-height:1.4; }
-    .progress-text strong { display:block; color:var(--ink); font-size:13px; }
-    .finish { border:0; border-radius:14px; padding:12px 22px; background:var(--orange); color:white; font-weight:900; cursor:pointer; box-shadow:0 5px 0 #ce5935; transition:.15s; }
-    .finish:hover { transform:translateY(-2px); box-shadow:0 7px 0 #ce5935; }
-    dialog { width:min(650px,calc(100% - 32px)); padding:0; border:0; border-radius:28px; color:var(--ink); background:#fffdf8; box-shadow:0 30px 100px #142e2b66; }
-    dialog::backdrop { background:#183b37aa; backdrop-filter:blur(4px); }
-    .modal-art { min-height:230px; overflow:hidden; position:relative; isolation:isolate; background:linear-gradient(#9de3f2 0 68%,#b8db79 68%); }
-    .sun { position:absolute; top:22px; right:48px; width:58px; height:58px; border-radius:50%; background:#ffe271; box-shadow:0 0 0 12px #ffe2713d; animation:sunPulse 2.2s ease-in-out infinite; }
-    .cloud { position:absolute; top:38px; left:-120px; width:92px; height:27px; border-radius:30px; background:#fff; opacity:.82; animation:cloudTrip 12s linear infinite; }
-    .cloud::before,.cloud::after { content:""; position:absolute; bottom:0; border-radius:50%; background:inherit; }
-    .cloud::before { left:17px; width:39px; height:39px; }.cloud::after { right:12px; width:31px; height:31px; }
-    .cloud.two { top:78px; animation-delay:-6s; animation-duration:16s; transform:scale(.68); }
-    .mountain { position:absolute; bottom:52px; width:0; height:0; border-left:145px solid transparent; border-right:145px solid transparent; border-bottom:135px solid #77a987; opacity:.7; }
-    .mountain.one { left:-75px }.mountain.two { right:-80px; border-bottom-color:#67977b; transform:scale(.85) }
-    .ground { position:absolute; z-index:1; left:-5%; bottom:-34px; width:110%; height:105px; border-radius:50% 50% 0 0; background:#65a85f; }
-    .plant { position:absolute; z-index:3; bottom:32px; font-size:42px; transform-origin:bottom; animation:plantSway 2.1s ease-in-out infinite alternate; }
-    .plant.left { left:24px }.plant.right { right:27px; animation-delay:-1s }
-    .dino-stage { position:absolute; z-index:4; inset:38px 70px 14px; display:grid; place-items:center; animation:dinoWalk 2.4s ease-in-out infinite; }
-    .big-dino { width:330px; max-width:80%; overflow:visible; filter:drop-shadow(0 10px 3px #315f4945); transform-origin:center bottom; animation:dinoBob .7s ease-in-out infinite alternate; }
-    .big-dino .eye { animation:blink 3.4s infinite; transform-origin:center; }
-    .confetti { position:absolute; z-index:8; top:-22px; left:var(--x); width:10px; height:18px; border-radius:3px; background:var(--color); animation:confettiFall var(--speed) ease-in var(--delay) forwards; }
-    @keyframes dinoWalk { 0%,100%{transform:translateX(-18px)} 50%{transform:translateX(18px)} }
-    @keyframes dinoBob { to{transform:translateY(-7px) rotate(1deg)} }
-    @keyframes blink { 0%,44%,50%,100%{transform:scaleY(1)} 47%{transform:scaleY(.08)} }
-    @keyframes plantSway { to{transform:rotate(8deg)} }
-    @keyframes sunPulse { 50%{transform:scale(1.1);box-shadow:0 0 0 19px #ffe27128} }
-    @keyframes cloudTrip { to{left:720px} }
-    @keyframes confettiFall { to{transform:translate(var(--drift),270px) rotate(540deg);opacity:.25} }
-    .modal-body { padding:25px 30px 28px; }
-    .done-tag { color:#dc5b36; font-size:12px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; }
-    dialog h2 { margin:5px 0 10px; font:800 31px/1.05 "Baloo 2"; }
-    .facts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0; }
-    .fact { padding:13px; border-radius:14px; background:#f4efe3; font-size:13px; line-height:1.45; }
-    .fact strong { display:block; margin-bottom:3px; color:var(--green); }
-    .life { margin:0; color:#53635f; font-size:14px; line-height:1.65; }
-    .modal-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:22px; }
-    .modal-actions button { padding:10px 16px; border-radius:11px; border:1px solid #d9ceba; background:white; font-weight:800; cursor:pointer; }
-    .modal-actions .next { border-color:var(--green); background:var(--green); color:white; }
-    @media(max-width:800px){ .intro{align-items:start;flex-direction:column}.intro-copy{max-width:600px}.workspace{grid-template-columns:1fr}.templates{padding:15px}.dino-list{grid-template-columns:repeat(3,1fr)}.dino-card{grid-template-columns:1fr;text-align:center}.dino-thumb{margin:auto}.tip{display:none}.studio-head{align-items:flex-start;flex-direction:column}.tools{justify-content:flex-start}.canvas-wrap{padding:10px}.canvas-note{display:none} }
-    @media(max-width:520px){ main{padding:24px 12px}.header-badge{display:none}.dino-card{padding:6px}.dino-era{display:none}.studio-foot{align-items:stretch;flex-direction:column}.finish{width:100%}.facts{grid-template-columns:1fr}.modal-body{padding:22px}.dino-stage{inset:50px 15px 12px} }
-    @media(prefers-reduced-motion:reduce){ .sun,.cloud,.plant,.dino-stage,.big-dino,.big-dino .eye,.confetti{animation:none!important} }
-  </style>
+  <meta name="theme-color" content="#f5f3ff">
+  <title>DinoTraço — Livro de colorir</title>
+  <link rel="icon" href="assets/mascote.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="paint.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><span class="brand-mark">◕</span> DinoTraço</div>
-    <span class="header-badge">🌿 Aprender brincando</span>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 18H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2M18 12h.1"/><rect x="6" y="15" width="12" height="6" rx="1"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="paw" viewBox="0 0 24 24"><g fill="currentColor" stroke="none" transform="rotate(15 12 12)"><ellipse cx="4.5" cy="9" rx="2.8" ry="4" transform="rotate(-20 4.5 9)"/><ellipse cx="12" cy="5" rx="2.9" ry="4.3"/><ellipse cx="19.5" cy="9" rx="2.8" ry="4" transform="rotate(20 19.5 9)"/><path d="M5 16Q12 5 19 16Q23 23 15 21L12 20 9 21Q1 23 5 16"/></g></symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="m9 5-6 6 6 6m-5-6h9q8 0 8 8"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 13q0 2 2 2h8q2 0 2-2l1-13m-9 4v7m4-7v7"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" stroke-width="3.5"/></symbol>
+    <symbol id="spark" viewBox="0 0 32 32"><path fill="#ffcf43" stroke="#f4a320" stroke-width="1.6" d="M12 6Q14 16 23 18Q14 20 12 30Q10 20 1 18Q10 16 12 6ZM24 1Q25 7 31 8Q25 9 24 15Q23 9 17 8Q23 7 24 1Z"/></symbol>
+    <symbol id="star" viewBox="0 0 32 32"><path fill="#ffda45" stroke="#fff" d="M13 5Q16-1 19 5L22 10L28 11Q33 12 29 17L25 21L26 27Q27 32 21 29L16 26L10 29Q5 32 6 26L7 21L3 17Q-1 12 4 11L10 10Z"/></symbol>
+    <symbol id="bucket" viewBox="0 0 36 36">
+      <path fill="#fff" d="M4 17 17 4l13 13-13 13q-2 2-4 0l-9-9q-2-2 0-4Z"/>
+      <path fill="var(--paint)" d="M4 17h26L17 30q-2 2-4 0l-9-9q-2-2 0-4Z"/>
+      <path d="M17 13 6 2"/><path fill="var(--paint)" d="M30 21q-7 10 0 11 7-1 0-11Z"/>
+    </symbol>
+    <symbol id="pencil" viewBox="0 0 36 36">
+      <path fill="#ffcb46" d="m4 32 2-10L25 3q2-2 4 0l4 4q2 2 0 4L14 30Z"/>
+      <path fill="#ff916f" d="m21 7 4-4q2-2 4 0l4 4q2 2 0 4l-4 4Z"/>
+      <path fill="#ffeed2" d="m4 32 2-10 8 8Z"/><path d="m10 26 15-15M6 29l1 1"/>
+    </symbol>
+    <symbol id="eraser" viewBox="0 0 36 36">
+      <path fill="#f994b5" d="m4 20 15-16q2-2 5 0l8 8q2 2 0 4L17 32h-5l-8-8q-2-2 0-4Z"/>
+      <path fill="#c8e7ff" d="m4 20 6-6 14 11-7 7h-5l-8-8q-2-2 0-4Z"/><path d="M17 32h15M19 10l2-2" />
+    </symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" stroke-width="3"/></symbol>
+  </svg>
+
+  <header>
+    <div class="container top">
+      <div class="logo"><img src="assets/mascote.svg" alt=""><span>Dino<b>Traço</b></span></div>
+      <div class="actions">
+        <button id="printBtn" class="btn light" aria-label="Imprimir"><svg><use href="#print"/></svg><span>Imprimir</span></button>
+        <button id="saveBtn" class="btn purple"><svg><use href="#download"/></svg>Baixar<span> desenho</span></button>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <section class="intro">
-      <div><p class="eyebrow">✦ Clube dos pequenos paleontólogos</p><h1>Desenhe, pinte e <em>viaje no tempo!</em></h1></div>
-      <p class="intro-copy">Escolha um dinossauro, solte a imaginação e descubra como ele vivia há milhões de anos.</p>
-    </section>
+  <main class="container">
+    <aside class="panel gallery">
+      <h2>Escolha um desenho</h2>
+      <div class="tabs" role="group" aria-label="Coleções">
+        <button id="dinos" aria-pressed="true"><svg><use href="#paw"/></svg>Dinossauros</button>
+        <button id="biblia" aria-pressed="false"><svg><use href="#book"/></svg>Bíblia</button>
+      </div>
+      <div class="choices" aria-label="Desenhos"></div>
+      <div class="tip">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="#ffdb50" stroke="#e79718" d="M27 10Q32 1 37 10L44 20 56 22Q65 23 58 31L49 40 51 53Q52 62 43 57L32 51 21 57Q12 62 13 53L15 40 6 31Q-1 23 8 22L20 20Z"/>
+          <path stroke="#513838" stroke-width="4" d="M23 30v3m18-3v3"/>
+          <path stroke="#513838" d="M28 36q4 6 8 0"/>
+          <path stroke="#ff9074" stroke-width="4" d="M18 36h3m22 0h3"/>
+        </svg>
+        <div><strong>Dica de artista</strong><p id="tipText"></p></div>
+      </div>
+    </aside>
 
-    <section class="workspace">
-      <aside class="panel templates">
-        <h2 class="panel-title"><span class="step">1</span> Escolha seu dino</h2>
-        <div class="dino-list" id="dinoList"></div>
-        <div class="tip"><strong>💡 Dica de artista</strong>Contorne as linhas e depois use cores bem alegres. Não existe cor errada!</div>
-      </aside>
-
-      <section class="panel studio">
-        <div class="studio-head">
-          <div class="current"><span class="current-icon" id="currentIcon">🦕</span><span><small>Você está desenhando</small><strong id="currentName">Braquiossauro</strong></span></div>
-          <div class="tools" aria-label="Ferramentas de desenho">
-            <div class="colors" id="colors"></div>
-            <button class="tool-btn active" id="pencilBtn" type="button">✎ Lápis</button>
-            <button class="tool-btn" id="eraserBtn" type="button">◇ Borracha</button>
-            <button class="tool-btn" id="clearBtn" type="button">↻ Limpar</button>
-          </div>
+    <section class="panel studio" aria-labelledby="currentName">
+      <div class="studio-head">
+        <h1><svg><use href="#spark"/></svg><span id="currentName" aria-live="polite"></span></h1>
+        <div class="history">
+          <button id="undoBtn" aria-label="Desfazer" disabled><svg><use href="#undo"/></svg><span>Desfazer</span></button>
+          <button id="clearBtn" aria-label="Limpar"><svg><use href="#trash"/></svg><span>Limpar</span></button>
         </div>
-        <div class="canvas-wrap">
-          <canvas id="drawingCanvas" width="760" height="500" aria-label="Área para desenhar e colorir o dinossauro"></canvas>
-          <span class="canvas-note">DESENHE COM O MOUSE OU COM O DEDO</span>
+      </div>
+      <div class="desk">
+        <div class="tools" role="group" aria-label="Ferramentas">
+          <button data-tool="fill" aria-pressed="true"><svg><use href="#bucket"/></svg>Balde</button>
+          <button data-tool="pencil" id="pencilBtn" aria-pressed="false"><svg><use href="#pencil"/></svg>Lápis</button>
+          <button data-tool="eraser" id="eraserBtn" aria-pressed="false"><svg><use href="#eraser"/></svg>Borracha</button>
         </div>
-        <div class="studio-foot">
-          <span class="progress-text"><strong>Quando sua obra estiver pronta...</strong>Uma descoberta jurássica espera por você!</span>
-          <button class="finish" id="finishBtn" type="button">Finalizei meu desenho! ✨</button>
+        <div class="paper">
+          <canvas id="drawingCanvas" width="840" height="840"></canvas>
+          <p id="status" role="status">Preparando o desenho…</p>
         </div>
-      </section>
+      </div>
+      <div class="bottom">
+        <div class="colors" role="group" aria-label="Cores">
+          <label class="custom" title="Escolher outra cor"><input id="customColor" type="color" aria-label="Escolher outra cor"><svg><use href="#plus"/></svg></label>
+        </div>
+        <button id="finishBtn" class="btn purple"><svg><use href="#star"/></svg>Pronto!</button>
+      </div>
     </section>
   </main>
 
-  <dialog id="factDialog">
-    <div class="modal-art" id="modalArt" aria-hidden="true"></div>
-    <div class="modal-body">
-      <span class="done-tag">★ Missão cumprida!</span>
-      <h2 id="modalTitle">Seu Braquiossauro ganhou vida!</h2>
-      <p class="life" id="modalIntro"></p>
-      <div class="facts"><div class="fact"><strong>🌎 Onde vivia?</strong><span id="habitat"></span></div><div class="fact"><strong>🥗 Como era sua vida?</strong><span id="lifestyle"></span></div></div>
-      <p class="life" id="curiosity"></p>
-      <div class="modal-actions"><button id="closeDialog" type="button">Continuar pintando</button><button class="next" id="nextDino" type="button">Desenhar outro dino →</button></div>
+  <dialog id="factDialog" aria-labelledby="modalTitle">
+    <div class="celebration"><img id="artwork" alt="Seu desenho finalizado"></div>
+    <h2 id="modalTitle">Que obra de arte!</h2>
+    <h3 id="subject"></h3>
+    <p id="fact"></p>
+    <div class="actions">
+      <button class="btn light" id="closeDialog">Continuar pintando</button>
+      <button class="btn purple" id="nextDino">Próximo desenho →</button>
     </div>
   </dialog>
-
-  <script>
-    const dinosaurs = [
-      { name:'Braquiossauro', era:'Jurássico', icon:'🦕', habitat:'Planícies com rios e florestas abertas, onde havia árvores bem altas.', lifestyle:'Era herbívoro e vivia em grupos. Seu pescoço longo alcançava folhas que outros animais não conseguiam.', intro:'Um gigante tranquilo caminhava pela América do Norte há cerca de 150 milhões de anos.', curiosity:'🔎 Ele podia ter mais de 20 metros de comprimento — quase o tamanho de duas quadras de vôlei!' },
-      { name:'Tricerátops', era:'Cretáceo', icon:'🦏', habitat:'Campos e florestas da América do Norte, com muitas plantas rasteiras.', lifestyle:'Comia folhas, brotos e plantas duras. Seus três chifres ajudavam na defesa e na comunicação.', intro:'O Tricerátops viveu há cerca de 68 milhões de anos e tinha uma grande gola óssea protegendo o pescoço.', curiosity:'🔎 Seu nome significa “rosto com três chifres”. Ele usava um bico forte para cortar plantas!' },
-      { name:'Estegossauro', era:'Jurássico', icon:'🦕', habitat:'Regiões de vegetação baixa e clima com estações secas, perto de rios.', lifestyle:'Era herbívoro, andava sobre quatro patas e usava os espinhos da cauda para se proteger.', intro:'As grandes placas nas costas faziam do Estegossauro um dos dinossauros mais fáceis de reconhecer.', curiosity:'🔎 Cientistas acreditam que suas placas ajudavam a controlar a temperatura do corpo e também a chamar atenção.' }
-    ];
-    const colors = ['#243f3c','#ef5d45','#f6b833','#2b9b77','#3d82d1','#8a5ccc'];
-    const canvas = document.getElementById('drawingCanvas');
-    const ctx = canvas.getContext('2d');
-    let selected = 0, color = colors[0], drawing = false, erasing = false;
-
-    const paths = [
-      `<path class="body" d="M82 349 C101 315 129 291 169 282 C218 271 256 291 293 296 C327 300 347 279 361 244 C377 204 378 156 404 116 C426 81 458 64 489 70 C513 74 526 91 521 107 C516 124 493 130 479 143 C460 160 459 195 459 233 L461 287 C514 296 553 312 590 329 C626 345 661 342 684 334 C702 328 712 341 704 356 C692 378 654 387 617 384 C573 381 536 361 490 354 L474 351 L480 411 L499 424 L455 424 L442 350 C428 348 412 345 396 341 L389 411 L407 424 L362 424 L357 332 C325 327 293 323 261 316 L227 410 L246 424 L198 424 L208 310 C188 307 170 307 154 313 L136 407 L158 423 L111 423 L112 327 C99 337 90 345 82 349 Z"/>
-       <path class="detail" d="M404 116 C430 124 451 139 463 159 M372 222 C393 229 420 237 459 233 M155 313 C171 329 190 337 208 339 M261 316 C281 335 316 343 357 345 M396 341 C420 323 441 310 461 287 M480 411 L455 411 M389 411 L364 411 M227 410 L201 410 M136 407 L112 407"/>
-       <path class="texture" d="M181 293 q12 -8 24 1 M220 298 q12 -7 23 2 M296 310 q11 -8 23 0 M329 315 q10 -7 20 1 M410 270 q11 -8 21 1 M434 207 q9 -7 18 0 M445 166 q8 -6 15 1"/>
-       <ellipse class="eye" cx="489" cy="96" rx="5" ry="6"/><path class="face" d="M504 112 q-13 8 -28 5"/>`,
-      `<path class="body" d="M77 356 C96 318 132 291 179 280 C233 267 283 278 327 298 C357 312 387 310 415 296 C443 282 458 260 486 249 C518 237 548 247 574 264 L632 252 L605 280 C625 286 645 302 650 320 C657 345 636 366 603 370 C574 374 538 363 505 353 C480 365 450 371 417 370 L409 411 L427 424 L381 424 L378 362 C357 360 336 357 315 352 L301 411 L320 424 L273 424 L277 343 C247 335 219 324 190 319 L170 408 L190 423 L143 423 L148 313 C121 323 97 340 77 356 Z"/>
-       <path class="horn" d="M574 264 L581 224 L596 270 M606 280 L647 280 L617 298 M555 257 L544 220 L566 263"/>
-       <path class="detail" d="M486 249 C486 283 496 320 505 353 M505 353 C530 340 562 335 603 338 M148 313 C161 332 174 342 190 346 M277 343 C290 358 323 369 378 372 M170 408 L144 408 M301 411 L275 411 M409 411 L383 411"/>
-       <path class="texture" d="M201 289 q12 -7 24 1 M242 291 q12 -6 22 2 M327 318 q11 -7 21 1 M357 323 q10 -7 19 1 M447 319 q10 -7 19 0 M524 287 q9 -6 17 1"/>
-       <ellipse class="eye" cx="600" cy="310" rx="5" ry="6"/><path class="face" d="M619 334 q-14 7 -29 2"/>`,
-      `<path class="body" d="M73 355 C97 322 130 302 170 294 C218 284 258 293 296 303 C340 314 384 309 420 300 C464 289 503 299 536 318 C557 330 573 343 592 349 L671 337 L623 366 C593 384 549 376 505 361 C481 368 458 370 432 367 L425 411 L444 424 L397 424 L394 362 C372 360 349 358 327 354 L314 411 L333 424 L286 424 L289 347 C261 342 235 336 209 329 L193 409 L212 423 L164 423 L169 319 C135 322 102 337 73 355 Z"/>
-       <path class="plate" d="M169 294 L188 252 L216 290 L246 232 L276 299 L314 222 L342 305 L385 229 L410 302 L451 252 L468 303"/>
-       <path class="detail" d="M169 319 C181 337 192 345 209 349 M289 347 C307 363 340 370 394 371 M432 367 C455 350 479 344 505 361 M193 409 L167 409 M314 411 L289 411 M425 411 L399 411"/>
-       <path class="texture" d="M206 305 q11 -7 21 1 M251 313 q11 -7 21 1 M339 326 q10 -7 20 1 M382 323 q10 -7 19 1 M461 320 q10 -6 18 1 M512 337 q9 -6 17 1"/>
-       <path class="spike" d="M617 347 L640 310 L636 348 M631 353 L670 373 L644 357 M606 350 L617 390 L620 354"/><ellipse class="eye" cx="548" cy="337" rx="5" ry="6"/><path class="face" d="M568 354 q-13 7 -26 3"/>`
-    ];
-
-    function drawTemplate() {
-      ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle='#fffdf8'; ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.fillStyle='#f4eee2'; ctx.beginPath(); ctx.ellipse(385,432,318,24,0,0,Math.PI*2); ctx.fill();
-      const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="760" height="500" viewBox="0 0 760 500"><g stroke="#2c403d" stroke-linecap="round" stroke-linejoin="round"><g fill="#fffdf8" stroke-width="6">${paths[selected]}</g></g><style>.detail,.face{fill:none;stroke-width:3.2}.texture{fill:none;stroke-width:2;opacity:.48}.plate,.horn,.spike{fill:#fffdf8;stroke-width:5}.eye{fill:#2c403d;stroke:none}</style></svg>`;
-      const img=new Image(); img.onload=()=>ctx.drawImage(img,0,0); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-    }
-    function celebrateDino() {
-      const modalArt=document.getElementById('modalArt');
-      const confetti=Array.from({length:24},(_,i)=>`<i class="confetti" style="--x:${(i*43)%100}%;--color:${colors[i%colors.length]};--delay:${(i%6)*.08}s;--speed:${1.5+(i%4)*.18}s;--drift:${(i%2?1:-1)*(12+i%5*7)}px"></i>`).join('');
-      modalArt.innerHTML=`<span class="sun"></span><span class="cloud"></span><span class="cloud two"></span><span class="mountain one"></span><span class="mountain two"></span><span class="ground"></span><span class="plant left">🌿</span><span class="plant right">🌴</span><span class="dino-stage"><svg class="big-dino" viewBox="70 55 650 390" role="img" aria-label="${dinosaurs[selected].name} animado"><g fill="${colors[(selected+1)%colors.length]}" stroke="#253b3a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${paths[selected]}</g><style>.detail,.face,.texture{fill:none;stroke-width:3}.texture{opacity:.45}.eye{fill:#253b3a;stroke:none}</style></svg></span>${confetti}`;
-    }
-    function renderChoices(){ document.getElementById('dinoList').innerHTML=dinosaurs.map((d,i)=>`<button type="button" class="dino-card ${i===selected?'active':''}" data-index="${i}"><span class="dino-thumb">${d.icon}</span><span><span class="dino-name">${d.name}</span><span class="dino-era">Período ${d.era}</span></span></button>`).join(''); }
-    function selectDino(i){ selected=i; const d=dinosaurs[i]; renderChoices(); document.getElementById('currentIcon').textContent=d.icon; document.getElementById('currentName').textContent=d.name; drawTemplate(); }
-    function renderColors(){ document.getElementById('colors').innerHTML=colors.map((c,i)=>`<button type="button" class="color ${i===0?'active':''}" style="--c:${c}" data-color="${c}" aria-label="Cor ${i+1}"></button>`).join(''); }
-    function point(e){ const r=canvas.getBoundingClientRect(), t=e.touches?.[0]||e; return {x:(t.clientX-r.left)*canvas.width/r.width,y:(t.clientY-r.top)*canvas.height/r.height}; }
-    function start(e){ e.preventDefault(); drawing=true; const p=point(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); }
-    function move(e){ if(!drawing)return; e.preventDefault(); const p=point(e); ctx.lineWidth=erasing?28:8; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=erasing?'#fffdf8':color; ctx.lineTo(p.x,p.y); ctx.stroke(); }
-    function stop(){ drawing=false; ctx.closePath(); }
-    document.getElementById('dinoList').addEventListener('click',e=>{const b=e.target.closest('[data-index]');if(b)selectDino(+b.dataset.index)});
-    document.getElementById('colors').addEventListener('click',e=>{const b=e.target.closest('[data-color]');if(!b)return;color=b.dataset.color;erasing=false;document.querySelectorAll('.color').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('pencilBtn').classList.add('active');document.getElementById('eraserBtn').classList.remove('active')});
-    document.getElementById('pencilBtn').onclick=()=>{erasing=false;document.getElementById('pencilBtn').classList.add('active');document.getElementById('eraserBtn').classList.remove('active')};
-    document.getElementById('eraserBtn').onclick=()=>{erasing=true;document.getElementById('eraserBtn').classList.add('active');document.getElementById('pencilBtn').classList.remove('active')};
-    document.getElementById('clearBtn').onclick=drawTemplate;
-    ['mousedown','touchstart'].forEach(x=>canvas.addEventListener(x,start,{passive:false})); ['mousemove','touchmove'].forEach(x=>canvas.addEventListener(x,move,{passive:false})); ['mouseup','mouseleave','touchend'].forEach(x=>canvas.addEventListener(x,stop));
-    const dialog=document.getElementById('factDialog');
-    document.getElementById('finishBtn').onclick=()=>{ const d=dinosaurs[selected]; celebrateDino(); document.getElementById('modalTitle').textContent=`Seu ${d.name} ganhou vida!`; ['modalIntro','habitat','lifestyle','curiosity'].forEach(id=>document.getElementById(id).textContent=d[id==='modalIntro'?'intro':id]); dialog.showModal(); };
-    document.getElementById('closeDialog').onclick=()=>dialog.close();
-    document.getElementById('nextDino').onclick=()=>{dialog.close();selectDino((selected+1)%dinosaurs.length)};
-    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
-    renderChoices(); renderColors(); drawTemplate();
-  </script>
 </body>
 </html>
