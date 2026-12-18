@@ -116,6 +116,15 @@ h1 { gap:9px; font-size:30px }
 h1 svg { width:31px; height:31px }
 .history { gap:12px; color:#655e82 }
 .history button { padding:9px 12px; border-radius:12px; font-size:15px; font-weight:800; gap:6px; background:#f6f5fc }
+#smoothBtn { color:#6433cb; background:#eee8ff; font-weight:900 }
+#smoothBtn[hidden] { display:none }
+#smoothBtn span { margin-left:-2px }
+#smoothBtn:enabled:hover { color:white; background:var(--purple) }
+#smoothFeedback {
+  position:absolute; bottom:10px; max-width:95%; pointer-events:none; text-align:center;
+  padding:7px 14px; border-radius:14px; background:#392775ed; color:white; font-size:14px;
+}
+#smoothFeedback:empty { display:none }
 .history button:last-child { color:#c64660; background:#fff1f3 }
 .desk { display:flex; flex:1; min-height:0; gap:20px }
 .tools { display:flex; flex-direction:column; justify-content:center; gap:15px }
@@ -205,6 +214,11 @@ dialog button.btn { padding:0 12px; font-size:15px }
   .bottom { gap:16px }
   #finishBtn { padding:0 14px }
 }
+@media (max-width:1100px) {
+  #smoothBtn span { display:none }
+  .history { gap:6px }
+  .history button { padding-inline:9px }
+}
 @media (max-width:680px) {
   .container { width:calc(100% - 20px) }
   .top { height:60px }
@@ -227,6 +241,8 @@ dialog button.btn { padding:0 12px; font-size:15px }
   .history { gap:6px }
   .history button { width:36px; height:35px; padding:0 }
   .history span { display:none }
+  #smoothBtn { width:auto; padding:0 8px; font-size:13px; gap:4px }
+  #smoothBtn svg { width:17px; height:17px }
   .desk { flex-direction:column-reverse; flex:auto }
   .paper { flex:auto; height:min(88vw,50dvh); min-height:250px; border-radius:16px }
   .tools { flex-direction:row; gap:7px }
@@ -240,13 +256,25 @@ dialog button.btn { padding:0 12px; font-size:15px }
   dialog .btn { width:100% }
   dialog .actions { gap:12px }
 }
+@media (min-width:901px) and (max-width:970px) {
+  .studio-head:has(#smoothBtn:not([hidden])) h1 { font-size:25px }
+}
+@media (max-width:399px) {
+  .studio-head:has(#smoothBtn:not([hidden])) h1 { font-size:clamp(17px,5.4vw,21px) }
+  .studio-head:has(#smoothBtn:not([hidden])) h1 svg { display:none }
+}
+@media (max-width:350px) {
+  #smoothBtn { padding:0 5px }
+  .history { gap:3px }
+  .history button { width:32px }
+}
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation:none!important; transition:none!important }
 }
 @page { size:A4 portrait; margin:12mm }
 @media print {
   body { background:white }
-  header,aside,.history,.tools,.bottom,h1 svg,dialog { display:none!important }
+  header,aside,.history,.tools,.bottom,h1 svg,dialog,#smoothFeedback { display:none!important }
   main.container,.studio,.paper { display:block; height:auto; width:100%; margin:0; padding:0; border:0; box-shadow:none; background:none; container-type:normal }
   h1 { display:block; text-align:center; color:black; margin:12mm 0 8mm }
   .studio-head { display:block }

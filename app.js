@@ -25,7 +25,7 @@ const tips = {
 };
 const $ = selector => document.querySelector(selector);
 const canvas = $('#drawingCanvas');
-const painting = createPainting(canvas, updateUndo);
+const painting = createPainting(canvas, updateActions);
 const dialog = $('#factDialog');
 const choices = $('.choices');
 const tabs = [$('#dinos'), $('#biblia')];
@@ -39,7 +39,10 @@ let modelTool = 'fill';
 let collection = -1;
 let tool = 'fill';
 
-function updateUndo() {
+let feedbackTimer;
+function updateActions() {
+  $('#smoothFeedback').textContent = '';
+  $('#smoothBtn').disabled = !painting.canSmooth();
   $('#undoBtn').disabled = !painting.hasUndo();
 }
 
@@ -85,6 +88,8 @@ async function selectPage(index) {
   if (current === index) return;
   requested = index;
   const free = index === FREE;
+  $('#smoothBtn').hidden = !free;
+  $('#smoothFeedback').textContent = '';
   $('#freeDraw').setAttribute('aria-pressed', free);
   if (!free) {
     const group = index < 4 ? 0 : 1;
@@ -128,7 +133,7 @@ async function selectPage(index) {
     }
     painting.load(outline);
     if (drafts.get(index)) painting.restore(drafts.get(index));
-    updateUndo();
+    updateActions();
     current = index;
     status.textContent = '';
     $('#saveBtn').disabled = $('#printBtn').disabled = false;
@@ -144,8 +149,11 @@ async function selectPage(index) {
 function chooseTool(value) {
   tool = value;
   painting.setTool(tool);
-  $('#tipText').textContent = requested === FREE && tool === 'eraser'
-    ? 'Passe a borracha sobre os traços que quiser apagar.' : tips[tool];
+  const freeTips = {
+    eraser: 'Passe a borracha sobre os traços que quiser apagar.',
+    pencil: 'Desenhe como quiser e toque em Suavizar para diminuir o tremido.'
+  };
+  $('#tipText').textContent = requested === FREE ? freeTips[tool] ?? tips[tool] : tips[tool];
   document.querySelectorAll('[data-tool]').forEach(button => {
     button.setAttribute('aria-pressed', button.dataset.tool === tool);
   });
@@ -179,6 +187,15 @@ for (const [hex, name] of colors) {
   $('.colors').insertBefore(button, $('.custom'));
 }
 $('#customColor').oninput = event => chooseColor(event.target.value);
+$('#smoothBtn').onclick = () => {
+  if (current !== FREE || !painting.canSmooth()) return;
+  const feedback = $('#smoothFeedback');
+  feedback.textContent = painting.smooth()
+    ? 'Traços suavizados! Use Desfazer para voltar.'
+    : 'Mantivemos o desenho original para não espalhar a tinta.';
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => { feedback.textContent = ''; }, 3200);
+};
 $('#undoBtn').onclick = () => painting.undo();
 $('#clearBtn').onclick = () => painting.clear();
 $('#printBtn').onclick = () => { if (current !== null) window.print(); };

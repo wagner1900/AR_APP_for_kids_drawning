@@ -72,6 +72,13 @@
       <div class="studio-head">
         <h1><svg><use href="#spark"/></svg><span id="currentName" aria-live="polite"></span></h1>
         <div class="history">
+          <button id="smoothBtn" aria-label="Suavizar traços" title="Suavizar traços" hidden disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 18 12-12 3 3L6 21H3Zm9-9 3 3"/>
+              <path d="M6 2v6M3 5h6m10 8v6m-3-3h6M20 2v3m-1.5-1.5h3"/>
+            </svg>
+            Suavizar<span> traços</span>
+          </button>
           <button id="undoBtn" aria-label="Desfazer" disabled><svg><use href="#undo"/></svg><span>Desfazer</span></button>
           <button id="clearBtn" aria-label="Limpar"><svg><use href="#trash"/></svg><span>Limpar</span></button>
         </div>
@@ -84,6 +91,7 @@
         </div>
         <div class="paper">
           <canvas id="drawingCanvas" width="840" height="840"></canvas>
+          <p id="smoothFeedback" role="status"></p>
           <p id="status" role="status">Preparando o desenho…</p>
         </div>
       </div>
