@@ -45,6 +45,15 @@ main {
 .panel { background:white; border-radius:30px; border:2px solid var(--line); box-shadow:0 5px 0 #dfdaf6,0 14px 30px #53468e0b; min-height:0 }
 .gallery { padding:24px 21px; display:flex; flex-direction:column; gap:18px }
 .gallery h2 { text-align:center; font-size:clamp(22px,2vw,26px) }
+#freeDraw {
+  flex:none; height:44px; border-radius:14px; position:relative;
+  color:#146450; background:#e5fbf3; border:2px dashed #6bcbb3; font-weight:900;
+}
+#freeDraw svg:first-child { width:25px; height:25px; color:var(--ink) }
+#freeDraw svg:last-child { display:none; position:absolute; right:12px }
+#freeDraw:hover { background:#cbf7e9 }
+#freeDraw[aria-pressed=true] { background:#c5f6e5; border:2px solid #149578 }
+#freeDraw[aria-pressed=true] svg:last-child { display:block }
 .tabs { border-radius:16px; background:#f3f1fb; padding:5px; flex:none }
 .tabs button { flex:1; gap:6px; font-size:15px; height:41px; border-radius:12px; font-weight:900; color:#6c6487 }
 .tabs button:first-child { flex:1.35 }
@@ -182,6 +191,7 @@ dialog button.btn { padding:0 12px; font-size:15px }
   main { display:flex; flex-direction:column; height:auto; gap:15px; margin:15px auto 24px }
   .gallery { padding:13px; gap:12px }
   .gallery h2,.tip { display:none }
+  #freeDraw { height:38px; font-size:15px }
   .panel { border-radius:23px }
   .tabs { padding:4px }
   .tabs button,.tabs button:first-child { flex:1; height:35px }
